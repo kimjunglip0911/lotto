@@ -7,7 +7,7 @@ import { buildEqualBuckets } from '../logic/buildBuckets';
 import { buildEqualExclude } from '../logic/buildExclude';
 import type { EqualDataState } from '../types/equal';
 
-/** 최근 6회차 버킷·추천 제외번호를 로드한다. */
+/** 최근 4회차 버킷·추천 제외번호를 로드한다. */
 export function useEqualData(): EqualDataState {
   const [data, setData] = useState<EqualDataState>(EMPTY_EQUAL_DATA);
   useEffect(() => {

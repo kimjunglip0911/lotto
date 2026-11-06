@@ -6,7 +6,7 @@ import { Sidebar } from '@/components/sidebar/Sidebar';
 import { useEqualData } from './hooks/useEqualData';
 import { EqualMain } from './ui/EqualMain';
 
-/** 균등 분석: 최근 6회차 출현 횟수 버킷 화면. */
+/** 균등 분석: 최근 4회차 출현 횟수 버킷 화면. */
 export default function EqualPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const data = useEqualData();
