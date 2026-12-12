@@ -1,16 +1,8 @@
-import { generateAndSaveSets } from '@/app/recommend/api/recommend/generateSave';
-import { APPLIED_RULE_IDS } from '@/app/recommend/constants/generationRules';
-import { TARGET_SET_COUNT } from '@/app/recommend/constants/comboThresholds';
-import { buildPayloadSets } from '@/app/recommend/helpers/genPayload';
-import { formatExcludeSummary } from '@/app/recommend/helpers/excludeSummary';
-import { buildSuccessStatusMessage } from '@/app/recommend/helpers/genMessages';
 import { fetchGenerationInputs } from '@/app/recommend/logic/generation/fetchInputs';
 import { buildGenArgs } from '@/app/recommend/logic/generation/buildGenArgs';
+import { finishGeneration } from '@/app/recommend/logic/generation/finishGen';
 import { assertSetsNonEmpty } from '@/app/recommend/logic/generation/validateGenSets';
-import {
-  generateCombinationBasedSets,
-  orderSetsByProfileSlots,
-} from '@/app/recommend/logic/combo';
+import { generateCombinationBasedSets } from '@/app/recommend/logic/combo';
 import type {
   GenerationPhaseHandlers,
   GenerationPipelineResult,
@@ -25,7 +17,6 @@ export const runRecommendGeneration = async (
 ): Promise<GenerationPipelineResult> => {
   const { fullHistory, comboRows } = await fetchGenerationInputs(apiUrl);
   const args = buildGenArgs(fullHistory, selectedDraw);
-
   const { sets, summaryLines, warning } = await generateCombinationBasedSets(
     comboRows,
     args.numberPool,
@@ -36,31 +27,14 @@ export const runRecommendGeneration = async (
     },
   );
   assertSetsNonEmpty(sets, summaryLines);
-
-  const mergedSummary = [
-    formatExcludeSummary(args.excludedNumbers),
-    ...summaryLines,
-  ];
-  phases?.onSummaryReady?.(mergedSummary);
-
-  const ruleIds = [...APPLIED_RULE_IDS];
+  phases?.onSummaryReady?.(summaryLines);
   phases?.onSaving?.();
-  const generatedData = await generateAndSaveSets(apiUrl, {
-    drawNo: selectedDraw,
-    appliedRuleIds: ruleIds,
+  return finishGeneration({
+    apiUrl,
+    selectedDraw,
     excludedNumbers: args.excludedNumbers,
-    sets: buildPayloadSets(sets, ruleIds, args.excludedNumbers),
+    sets,
+    summaryLines,
+    warning,
   });
-
-  return {
-    orderedSets: orderSetsByProfileSlots(generatedData),
-    summaryLines: mergedSummary,
-    statusMessage: buildSuccessStatusMessage({
-      drawNo: selectedDraw,
-      count: generatedData.length,
-      targetCount: TARGET_SET_COUNT,
-      infoMessage: null,
-      warning,
-    }),
-  };
 };

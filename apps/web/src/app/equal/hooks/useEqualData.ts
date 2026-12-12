@@ -4,10 +4,9 @@ import { loadEqualHistory } from '../api/loadHistory';
 import { EMPTY_BUCKETS, EMPTY_EQUAL_DATA } from '../constants/empty';
 import { EQUAL_WINDOW } from '../constants/window';
 import { buildEqualBuckets } from '../logic/buildBuckets';
-import { buildEqualExclude } from '../logic/buildExclude';
 import type { EqualDataState } from '../types/equal';
 
-/** 최근 4회차 버킷·추천 제외번호를 로드한다. */
+/** 최근 4회차 출현 버킷을 로드한다. */
 export function useEqualData(): EqualDataState {
   const [data, setData] = useState<EqualDataState>(EMPTY_EQUAL_DATA);
   useEffect(() => {
@@ -24,7 +23,6 @@ export function useEqualData(): EqualDataState {
           loadError: null,
           analyzedDraws: windowRows.length,
           buckets: buildEqualBuckets(windowRows),
-          excludeNums: buildEqualExclude(windowRows),
         });
       } catch (error) {
         if (abortController.signal.aborted || !isMounted) return;
@@ -34,7 +32,6 @@ export function useEqualData(): EqualDataState {
           loadError: '데이터를 불러오지 못했습니다.',
           analyzedDraws: 0,
           buckets: EMPTY_BUCKETS,
-          excludeNums: [],
         });
       }
     };
