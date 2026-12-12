@@ -2,7 +2,7 @@
 export const STATS_WINDOW_DRAWS = 13;
 export const STATS_WINDOW_ALL = Number.POSITIVE_INFINITY;
 
-/** 조합 분석 표와 추천 세트 묶음의 공통 순서. 1년은 52회로 계산한다. */
+/** 조합 분석 표와 추천 세트 묶음의 공통 순서. */
 export const WINDOWS = [
   { key: '18m', label: '1년 6개월', windowSize: 78 },
   { key: '24m', label: '2년', windowSize: 104 },
