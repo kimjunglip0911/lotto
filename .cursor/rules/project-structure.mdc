@@ -30,7 +30,6 @@ lotto/
 │           │   ├── api/               # Route Handlers (/api/*)
 │           │   ├── home/              # 추천 번호 확인 · ui/list/GroupBtns
 │           │   ├── combination/
-│           │   ├── equal/
 │           │   └── recommend/
 │           ├── server/                # 서버 전용 (server-only)
 │           │   ├── db/                # pool·pg·schema.pg.sql
@@ -55,4 +54,4 @@ lotto/
 
 ---
 
-*Last Updated: 2026-08-15 (combo_pos_bands · analysis/combination)*
+*Last Updated: 2026-12-12 (equal 페이지 제거)*
