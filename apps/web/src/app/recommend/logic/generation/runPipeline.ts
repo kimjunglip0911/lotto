@@ -1,5 +1,4 @@
 import { fetchGenerationInputs } from '@/app/recommend/logic/generation/fetchInputs';
-import { buildGenArgs } from '@/app/recommend/logic/generation/buildGenArgs';
 import { finishGeneration } from '@/app/recommend/logic/generation/finishGen';
 import { assertSetsNonEmpty } from '@/app/recommend/logic/generation/validateGenSets';
 import { generateCombinationBasedSets } from '@/app/recommend/logic/combo';
@@ -15,15 +14,14 @@ export const runRecommendGeneration = async (
   selectedDraw: number,
   phases?: GenerationPhaseHandlers,
 ): Promise<GenerationPipelineResult> => {
-  const { fullHistory, comboRows } = await fetchGenerationInputs(apiUrl);
-  const args = buildGenArgs(fullHistory, selectedDraw);
+  const args = await fetchGenerationInputs(apiUrl, selectedDraw);
   const { sets, summaryLines, warning } = await generateCombinationBasedSets(
-    comboRows,
+    [],
     args.numberPool,
     selectedDraw,
     {
       pastWinningKeys: args.pastWinningKeys,
-      appearHist: fullHistory,
+      samples: args.bandWindowHistories,
     },
   );
   assertSetsNonEmpty(sets, summaryLines);

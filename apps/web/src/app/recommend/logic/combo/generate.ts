@@ -10,8 +10,7 @@ import type {
 
 export type { CombinationGenerationOptions, CombinationGenerationResult };
 
-/** 저장본 자리대·최대 30세트 생성 */
-
+/** 기간별 자리 순위로 최대 30세트를 생성한다. 저장본 인자는 이전 호출과의 호환용이다. */
 export const generateCombinationBasedSets = async (
   storedRows: readonly PositionBandDistributionRow[],
   numberPool: readonly number[],

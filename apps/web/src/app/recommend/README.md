@@ -1,75 +1,40 @@
-# Recommend Page
-
-로또 추천 페이지(`apps/web/src/app/recommend`)의 화면 흐름과 로직 구조를 설명합니다.
+# 번호 추천 (`/recommend`)
 
 ## 목적
 
-- **1부터 45 전체 번호 풀**로 당첨 통계를 써서 **목표 30세트**를 만들어 저장합니다. 최근 출현 번호는 풀에서 빼지 않습니다.
-- **자리대 순위** — 기준 회차 직전 표본. **1~10세트는 1년(52회), 11~20세트는 3년(156회), 21~30세트는 전체.** 각 기간은 **1~10등**.
-- **① 조합 생성** — 세트 시작 등수는 그 기간의 1~10등 자리대 ladder(1구→6구). 이미 쓴 번호면 **그 자리만** 다음 등수. 비율 **1%까지 사용**, **0.x%는 사용하지 않음**. **10등을 넘으면 1등부터** 다시 순환한다.
-- 생성 후보가 **기준 회차 이전 실제 당첨 본번호 6개 조합**과 같으면 제외합니다(보너스 번호 제외).
-- **②** strategy 형식: `combo:rank{k}`.
-- **④** 홀짝·고저 합산 제약은 사용하지 않습니다.
+선택한 회차 **이전**의 당첨 본번호 6개로 자리별 순위를 계산합니다. 1~45 전체에서 기간별로 10세트씩, 총 30세트를 만들어 저장합니다.
 
-## 폴더 구조 (8대표)
+| 세트 | 표본 | 키 | 시작 순위 |
+|:---|:---|:---|:---|
+| 1~10 | 1년 6개월(78회) | `18m` | 1~10등 |
+| 11~20 | 2년(104회) | `24m` | 1~10등 |
+| 21~30 | 2년 6개월(130회) | `30m` | 1~10등 |
 
-```text
-recommend/
-├── page.tsx
-├── README.md
-├── api/          # draw, chi, recommend, core
-├── ui/           # RecommendMain, controller, result, alert
-├── hooks/
-├── logic/        # combo, repair, rank, generation, saved
-├── helpers/      # validators, genPayload, genMessages, savedMessages, savedState
-├── types/
-├── constants/    # lottoPool, comboThresholds, generationRules, …
-└── tests/        # combo, repair, lottoRank, saved
-```
+`/combination`은 최신 이력까지 집계합니다. 과거 회차의 추천에는 해당 회차와 이후 기록이 포함되지 않습니다. 이력이 부족하면 각 기간에 있는 만큼만 사용하며, 이력이 없으면 저장하지 않습니다.
 
-## 실행·환경
+## 실행·환경 변수
 
-- 개발: 루트 `run.bat` 또는 `cd apps/web && npm run dev` → `1060` (같은 오리진 `/api`)
+- 개발: 루트 `run.bat` 또는 `cd apps/web && npm run dev` → `http://localhost:1060/recommend`
 - `DATABASE_URL` — Supabase Session pooler (서버 전용)
-
-## 검증
-
-```bash
-cd apps/web
-npm run test -- src/app/recommend/tests
-npm run lint
-```
+- 검증: `apps/web`에서 `npm run test -- src/app/recommend/tests src/app/combination/tests`, `npm run typecheck`, `npm run lint`
 
 ## 주요 모듈
 
-- `constants/lottoPool.ts` — `FULL_LOTTO_POOL`(1~45) 고정 풀
-- `constants/comboThresholds.ts` — `LOTTO_SUM_MIN`/`LOTTO_SUM_MAX`(주6 합 물리 범위 21~255)
-- `@/lib/statsWindow.ts` — 윈도우 상수(전체)·`STATS_BAND_CASCADE_WINDOWS`
-- `logic/generation/fetchInputs.ts` — 당첨 이력 + 조합 분석 저장본
-- `@/lib/pickStatsHistory` — 기준 회차 직전 이력 슬라이스
-- `logic/generation/runPipeline.ts` — 생성 파이프라인(저장본 자리대, 과거 당첨 조합 제외)
-- `logic/generation/finishGen.ts` — 30세트 저장과 화면용 결과
-- `logic/generation/buildGenArgs.ts` — 번호 풀은 1~45 전체
-- `logic/combo/generate.ts` — 30세트 생성(1~10 1년, 11~20 3년, 21~30 전체, 각 1~10등)
-- `logic/combo/fillRange.ts` · `fillSlots.ts` — 전 구간 한 번에 채우기
-- `logic/combo/findOneSet.ts` — 자리대 세트 1개
-- `logic/repair/sequentialPick.ts` — 1구간→6구간 rank ladder 순차 선택
-- `logic/combo/buildBandTargets.ts` — `buildBandTargetsForRankCascade`·`buildBandLadderForRankCascade(tier=rank)`
-- `combination/logic/rankPositionBands.ts` — `pickBandIndexForCascadeRank`(공용)
-- `logic/repair/` — band·합 수리(합은 21~255 전체 허용)
-- `ui/result/SetList.tsx` · `SetRankTable.tsx` — 세트별 **구간·순위·번호** 표
-- `hooks/usePositionRankLookup.ts` — 표시용 자리별 순위 lookup
+- `@/lib/statsWindow.ts` · `@/lib/pickStatsHistory.ts` — 조합 분석과 공유하는 기간 정의 및 표본 선택
+- `logic/generation/fetchInputs.ts` · `buildGenArgs.ts` — 기준 회차로 `winning-numbers-range` 조회, 기간별 이력과 과거 당첨 조합 준비
+- `logic/generation/runPipeline.ts` · `finishGen.ts` — 생성, 서버 저장, 응답 검증 및 결과 정렬
+- `logic/combo/slotWin.ts` · `winFlats.ts` · `bandMaps.ts` — 세트별 기간과 시작 순위, 자리별 후보
+- `logic/combo/generate.ts` · `fillRange.ts` · `findOneSet.ts` — 30개 슬롯을 채우고 중복 처리
+- `logic/repair/sequentialPick.ts` — 1구부터 6구까지 순서대로 선택
+- `hooks/usePositionRankLookup.ts` · `logic/combo/winLookup.ts` — 해당 기간으로 표시 순위 계산
+- `ui/result/SetList.tsx` · `SetRankTable.tsx` — 세트별 구간·순위·번호 표
 
 ## 주의사항
 
-- 백엔드 응답은 `unknown` 수신 후 `helpers/validators`로 검증합니다.
-- 저장 시 `excluded_numbers`는 빈 배열입니다. 최근 4회 반복 번호는 풀에서 빼지 않습니다.
-- 적용 규칙 ID: `full-pool-45`, `combination-rank-30sets`, `stats-window-1y-3y-all`, `pos-band-ranks-1-10`, `pos-band-ladder-fallback`, `pos-band-pct-ge-1-wrap`, `unused-pool-tail-fill`.
-- **1~10 / 11~20 / 21~30**은 각각 1년·3년·전체의 1~10등 ladder. 10등 다음은 1등. (번호당 3회 한도는 임시 비활성)
-- **과거 당첨 조합 제외**는 `selectedDraw` 기준 **이전 회차**의 본번호 6개만 비교합니다. 과거 회차를 선택해 재생성할 때도 해당 회차 자체는 제외 대상에 넣지 않습니다.
-- 미생성 슬롯은 **직전 세트를 되돌리며 다른 조합으로 재시도**(ripple recovery).
-- **동일 조합 중복** 시 번호 **1개만** 교체합니다(백트래킹 전체 재생성 없음). 대상 구간은 구간별 조합분석 **총 회차(drawCount)가 가장 낮은** 번호부터 순서대로 시도합니다.
-- `/combination` 조합 분석은 1년·3년·전체 표를 보여 줍니다. 추천 생성은 기준 회차 **이전** 이력으로 같은 세 기간을 다시 집계합니다.
-- 목표는 30세트이다. 번호당 3회 한도(`MAX_NUM_USAGE`)는 **현재 생성 로직에서 임시 비활성**이며, 상수는 재활성화용으로 남겨 둔다.
-- 번호 추천 화면은 생성 세트를 **전체 표시**하고, 10세트 묶음 선택은 홈(`/`)만 담당한다.
-- 2단계 폴백 세트는 UI에서 **조합 폴백** 배지(amber)로 구분됩니다(레거시 저장분만 해당).
+- 출현 비율 1% 이상인 자리별 10등까지 사용합니다. 같은 세트에서 이미 쓴 번호면 그 자리만 다음 순위로 넘기고 10등 다음은 1등입니다.
+- 과거 당첨 조합은 **130회보다 오래된 이력까지** 본번호 6개로 비교합니다. 같은 30세트 안의 중복도 차단합니다.
+- 중복 시 해당 기간에서 자리별 출현 횟수가 적은 번호부터 하나씩 교체를 시도합니다. 빈 슬롯은 직전 세트까지 다시 시도할 수 있습니다.
+- 최근 반복 번호도 후보이며 `excluded_numbers`는 빈 배열입니다. 홀짝·합계 필터와 번호당 3회 한도는 사용하지 않습니다.
+- `strategy`는 `combo:rank1`~`combo:rank30`이며 저장 요청에는 `stats-window-18m-24m-30m`을 포함합니다.
+- 화면은 현재 기간으로 순위를 표시합니다. 새 기준으로 번호를 바꾸려면 다시 생성해야 하며 저장 시 해당 회차의 기존 추천을 교체합니다.
+- 추천 화면은 전체 세트를 보여 주고 홈(`/`)은 10세트 단위로 표시합니다. 이전 폴백 세트에는 `조합 폴백` 배지가 붙습니다.

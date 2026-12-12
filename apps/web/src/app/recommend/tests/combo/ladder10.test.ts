@@ -30,12 +30,12 @@ describe('buildRankLadders', () => {
     const flat = (best: string) =>
       [1, 2, 3, 4, 5, 6].flatMap((pos) => [row(pos, best, 50), row(pos, '1', 10)]);
     const { targetsByRank } = buildRankLadders({
-      '1y': flat('8'),
-      '3y': flat('15'),
-      all: flat('22'),
+      '18m': flat('8'),
+      '24m': flat('15'),
+      '30m': flat('22'),
     });
-    expect(targetsByRank.get(1)![0]).toBe(bandIndexFromLabel('8'));
-    expect(targetsByRank.get(11)![0]).toBe(bandIndexFromLabel('15'));
-    expect(targetsByRank.get(21)![0]).toBe(bandIndexFromLabel('22'));
+    expect(targetsByRank.get(1)?.[0]).toBe(bandIndexFromLabel('8'));
+    expect(targetsByRank.get(11)?.[0]).toBe(bandIndexFromLabel('15'));
+    expect(targetsByRank.get(21)?.[0]).toBe(bandIndexFromLabel('22'));
   });
 });

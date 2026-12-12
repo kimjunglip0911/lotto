@@ -1,5 +1,5 @@
-import type { WinningNumberRow } from '@/lib/accu-nums/types';
-import type { PositionBandRankRow } from '@/app/combination/types';
+import { mapWindows } from '@/lib/statsWindow';
+import { rankPositionBandRows } from '@/app/combination/logic/rankPositionBands';
 import { COMBO_RANK_SLOT_ORDER } from '@/app/recommend/constants/comboSlots';
 import { buildPoolByBand, buildHistCounts } from '@/app/recommend/logic/repair';
 import {
@@ -7,16 +7,15 @@ import {
   buildPositionRankLookup,
 } from '@/app/recommend/helpers/positionRankLookup';
 import type { FillCtx } from '@/app/recommend/logic/combo/fillCtx';
+import type { flatsOrStored } from './winFlats';
 
-type CtxArgs = {
+type CtxArgs = ReturnType<typeof flatsOrStored> & {
   poolSorted: readonly number[];
   minSum: number;
   maxSum: number;
   targetsByRank: Map<number, number[]>;
   laddersByRank: Map<number, number[][]>;
-  appearHist: readonly WinningNumberRow[];
   referenceDrawNo: number;
-  rankedRows: readonly PositionBandRankRow[];
   repairYieldEvery: number;
   pastWinningKeys: ReadonlySet<string>;
 };
@@ -33,9 +32,14 @@ export const makeFillCtx = (args: CtxArgs): FillCtx => {
     usedKeys: new Set<string>(),
     usage,
     innerSlotUsage: new Map<string, number>(),
-    histCounts: buildHistCounts(args.appearHist, args.referenceDrawNo),
-    positionRankLookup: buildPositionRankLookup(args.rankedRows),
-    positionDrawCountLookup: buildPositionDrawCountLookup(args.rankedRows),
+    stats: mapWindows(({ key }) => {
+      const ranked = rankPositionBandRows(args.flats[key]);
+      return {
+        histCounts: buildHistCounts(args.samples?.[key] ?? [], args.referenceDrawNo),
+        positionRankLookup: buildPositionRankLookup(ranked),
+        positionDrawCountLookup: buildPositionDrawCountLookup(ranked),
+      };
+    }),
     repairYieldEvery: args.repairYieldEvery,
     profileSlots: Array.from({ length: COMBO_RANK_SLOT_ORDER.length }, () => null),
     pastWinningKeys: args.pastWinningKeys,

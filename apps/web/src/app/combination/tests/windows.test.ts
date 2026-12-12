@@ -6,30 +6,33 @@ import type { ComboWinView } from '../types/window';
 const row = (drawNo: number, num1: number): WinningNumberRow => ({
   draw_no: drawNo,
   num1,
-  num2: 2,
-  num3: 3,
-  num4: 4,
-  num5: 5,
-  num6: 6,
-  bonus_num: 7,
+  num2: 3,
+  num3: 4,
+  num4: 5,
+  num5: 6,
+  num6: 7,
+  bonus_num: 8,
 });
 
 const pos1 = (view: ComboWinView, label: string): number =>
   view.rows.find((r) => r.position === 1 && r.bandLabel === label)?.drawCount ?? -1;
 
 describe('toWindows', () => {
-  it('최근 52회·156회·전체로 자른다', () => {
-    const winners = Array.from({ length: 200 }, (_, i) => row(i + 1, i + 1 > 148 ? 1 : 2));
-    const views = toWindows(winners);
-    expect(views.map((v) => v.key)).toEqual(['1y', '3y', 'all']);
-    expect(views[0].totalDraws).toBe(52);
-    expect(views[1].totalDraws).toBe(156);
-    expect(views[2].totalDraws).toBe(200);
-    expect(views[0].windowSize).toBe(52);
-    expect(views[2].windowSize).toBeNull();
-    expect(pos1(views[0], '1')).toBe(52);
-    expect(pos1(views[2], '1')).toBe(52);
-    expect(views[0].rows).toHaveLength(270);
+  it('입력 순서와 무관하게 최근 78·104·130회만 집계한다', () => {
+    const draws = Array.from({ length: 200 }, (_, i) => row(200 - i, i < 78 ? 1 : 2));
+    const views = toWindows(draws);
+    expect(views.map((v) => v.key)).toEqual(['18m', '24m', '30m']);
+    expect(views.map((v) => v.label)).toEqual(['1년 6개월', '2년', '2년 6개월']);
+    expect(views.map((v) => v.windowSize)).toEqual([78, 104, 130]);
+    expect(views.map((v) => v.totalDraws)).toEqual([78, 104, 130]);
+    expect(views.map((v) => pos1(v, '2'))).toEqual([0, 26, 52]);
+    expect(views.every((v) => v.rows.length === 270)).toBe(true);
+  });
+
+  it('이력이 부족한 기간만 실제 회차 수로 집계한다', () => {
+    const views = toWindows(Array.from({ length: 90 }, (_, i) => row(i + 1, 1)));
+    expect(views.map((v) => v.totalDraws)).toEqual([78, 90, 90]);
+    expect(views.map((v) => pos1(v, '1'))).toEqual([78, 90, 90]);
   });
 
   it('이력이 없으면 세 구간 모두 빈 집계다', () => {

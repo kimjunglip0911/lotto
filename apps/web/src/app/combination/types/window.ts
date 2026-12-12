@@ -1,12 +1,10 @@
+import type { WindowSpec } from '@/lib/statsWindow';
 import type { PositionBandDistributionRow } from './distribution';
 
-export type ComboWinKey = '1y' | '3y' | 'all';
+export type ComboWinKey = WindowSpec['key'];
 
-/** 조합 분석 화면의 기간별 집계. windowSize가 null이면 전체. */
-export type ComboWinView = {
-  key: ComboWinKey;
-  label: string;
-  windowSize: number | null;
+/** windowSize는 기간 상한, totalDraws는 실제 표본 수. */
+export type ComboWinView = WindowSpec & {
   totalDraws: number;
   rows: PositionBandDistributionRow[];
 };

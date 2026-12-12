@@ -32,12 +32,16 @@ describe('buildGenArgs pool', () => {
 });
 
 describe('buildGenArgs band window', () => {
-  it('자리대 표본은 전체 기간이고 간격·0회 풀 키는 없다', () => {
-    const history = Array.from({ length: 160 }, (_, i) =>
-      mk(i + 1, [1, 2, 3, 4, 5, 6], 7),
+  it('기준 회차와 이후 기록을 빼고 세 기간을 자르되 과거 당첨 조합은 모두 보존한다', () => {
+    const history = Array.from({ length: 170 }, (_, i) =>
+      mk(i + 1, [i === 0 ? 1 : 2, 3, 4, 5, 6, 7], 8),
     );
     const args = buildGenArgs(history, 161);
-    expect(args.bandWindowHistories[0]).toHaveLength(160);
+    const samples = Object.values(args.bandWindowHistories);
+    expect(samples.map((s) => s.length)).toEqual([78, 104, 130]);
+    expect(samples.map((s) => s[0]?.draw_no)).toEqual([83, 57, 31]);
+    expect(samples.every((s) => s.at(-1)?.draw_no === 160)).toBe(true);
+    expect(args.pastWinningKeys.has('1,3,4,5,6,7')).toBe(true);
     expect('gapHistory' in args).toBe(false);
     expect('zeroPool' in args).toBe(false);
   });

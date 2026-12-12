@@ -14,7 +14,7 @@ export type ComboStoredPayload = {
   rows: PositionBandDistributionRow[];
 };
 
-/** 저장본(추천용 전체)과 화면용 기간 집계. */
+/** 호환용 전체 저장본과 화면용 기간별 집계. */
 export type ComboPagePayload = ComboStoredPayload & {
   windows: ComboWinView[];
 };

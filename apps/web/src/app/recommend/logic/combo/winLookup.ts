@@ -1,22 +1,16 @@
 import { buildPositionBandDistribution } from '@/app/combination/logic/buildPositionBandDistribution';
 import { rankPositionBandRows } from '@/app/combination/logic/rankPositionBands';
-import type { ComboWinKey } from '@/app/combination/types/window';
 import {
   buildPositionRankLookup,
   type PositionRankLookup,
 } from '@/app/recommend/helpers/positionRankLookup';
 import { withSortedMains } from '@/app/recommend/logic/combo/sortMains';
-import { slotWinKey, WIN_SIZES } from '@/app/recommend/logic/combo/slotWin';
+import { slotWinKey } from '@/app/recommend/logic/combo/slotWin';
 import type { WinningNumberRow } from '@/lib/accu-nums/types';
-import { sliceLatestStatsHistory } from '@/lib/pickStatsHistory';
+import { winSamples } from '@/lib/pickStatsHistory';
+import { mapWindows, type WinMap } from '@/lib/statsWindow';
 
-export type WinLookups = Record<ComboWinKey, PositionRankLookup>;
-
-const oneLookup = (rows: readonly WinningNumberRow[], size: number): PositionRankLookup => {
-  const sliced = sliceLatestStatsHistory(rows, size).map(withSortedMains);
-  const { rows: flat } = buildPositionBandDistribution(sliced);
-  return buildPositionRankLookup(rankPositionBandRows(flat));
-};
+export type WinLookups = WinMap<PositionRankLookup>;
 
 const EMPTY_LOOKUP: PositionRankLookup = new Map();
 
@@ -26,9 +20,11 @@ export const lookupForSlot = (
   slotRank: number,
 ): PositionRankLookup => lookups?.[slotWinKey(slotRank)] ?? EMPTY_LOOKUP;
 
-/** 이미 기준 회차 이전인 이력으로 1년·3년·전체 순위표 */
-export const lookupsFromHist = (rows: readonly WinningNumberRow[]): WinLookups => ({
-  '1y': oneLookup(rows, WIN_SIZES['1y']),
-  '3y': oneLookup(rows, WIN_SIZES['3y']),
-  all: oneLookup(rows, WIN_SIZES.all),
-});
+/** 기준 회차 이전 이력으로 세트 묶음별 순위표를 만든다. */
+export const lookupsFromHist = (rows: readonly WinningNumberRow[]): WinLookups => {
+  const samples = winSamples(rows);
+  return mapWindows(({ key }) => {
+    const flat = buildPositionBandDistribution(samples[key].map(withSortedMains));
+    return buildPositionRankLookup(rankPositionBandRows(flat.rows));
+  });
+};

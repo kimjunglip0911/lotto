@@ -1,6 +1,7 @@
 import { COMBO_RANK_SLOT_ORDER } from '@/app/recommend/constants/comboSlots';
 import { findOneSetForRank } from '@/app/recommend/logic/combo/findOneSet';
 import type { FillCtx } from '@/app/recommend/logic/combo/fillCtx';
+import { slotWinKey } from './slotWin';
 
 const EMPTY_AVOID_KEYS = new Set<string>();
 
@@ -24,6 +25,7 @@ export const tryFillOneSlot = async (
   const bandTargets = ctx.targetsByRank.get(rank);
   const bandLadder = ctx.laddersByRank.get(rank);
   if (!bandTargets || !bandLadder) return false;
+  const stats = ctx.stats[slotWinKey(rank)];
   const one = await findOneSetForRank(
     ctx.poolByBand,
     ctx.minSum,
@@ -34,9 +36,9 @@ export const tryFillOneSlot = async (
     ctx.usedKeys,
     ctx.usage,
     ctx.innerSlotUsage,
-    ctx.histCounts,
-    ctx.positionRankLookup,
-    ctx.positionDrawCountLookup,
+    stats.histCounts,
+    stats.positionRankLookup,
+    stats.positionDrawCountLookup,
     ctx.repairYieldEvery,
     mergeAvoidKeys(ctx.pastWinningKeys, avoidKeys),
   );

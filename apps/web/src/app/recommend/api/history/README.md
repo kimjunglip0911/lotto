@@ -2,7 +2,8 @@
 
 ## 목적
 
-- 번호 추천 화면에서 사용하는 당첨 번호 이력 조회 로직을 제공한다.
+- 최신 회차까지 전체 당첨 이력을 조회하는 공용 함수를 제공한다.
+- 추천 생성과 순위 표시에서는 이 전체 조회 대신 `@/lib/accu-nums/api`의 `fetchWinningNumbersRange`에 기준 회차를 넘겨 직전 이력만 요청한다.
 - 조회 책임을 `fetchDraws.ts`, `fetchRange.ts`, `winningHistory.ts`로 나눠 유지보수를 쉽게 만든다.
 
 ## 실행 방법

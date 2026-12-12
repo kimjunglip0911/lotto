@@ -1,23 +1,15 @@
+import { TOP_BAND_RANK } from '@/app/combination/constants/topRank';
 import type { ComboWinKey } from '@/app/combination/types/window';
-import {
-  STATS_WINDOW_ALL,
-  STATS_WINDOW_ONE_YEAR,
-  STATS_WINDOW_THREE_YEAR,
-} from '@/lib/statsWindow';
+import { WINDOWS } from '@/lib/statsWindow';
 
-/** 기간별 최근 회차 수. all은 상한 없음. */
-export const WIN_SIZES: Record<ComboWinKey, number> = {
-  '1y': STATS_WINDOW_ONE_YEAR,
-  '3y': STATS_WINDOW_THREE_YEAR,
-  all: STATS_WINDOW_ALL,
-};
+/** 조합 분석의 표 순서대로 10세트씩 배정한다. */
+export const slotWinKey = (slotRank: number): ComboWinKey =>
+  (WINDOWS[Math.floor((slotRank - 1) / TOP_BAND_RANK)] ?? WINDOWS[2]).key;
 
-/** 세트 번호 1~10은 1년, 11~20은 3년, 21~30은 전체. */
-export const slotWinKey = (slotRank: number): ComboWinKey => {
-  if (slotRank <= 10) return '1y';
-  if (slotRank <= 20) return '3y';
-  return 'all';
-};
+export const slotBandRank = (slotRank: number): number =>
+  ((slotRank - 1) % TOP_BAND_RANK) + 1;
 
-/** 각 기간 안에서 시작 등수는 1~10을 반복한다. */
-export const slotBandRank = (slotRank: number): number => ((slotRank - 1) % 10) + 1;
+export const SLOT_TEXT = WINDOWS.map(({ label, windowSize }, i) => {
+  const start = i * TOP_BAND_RANK;
+  return `${start + 1}~${start + TOP_BAND_RANK}세트: ${label}(${windowSize}회)`;
+}).join(' · ');

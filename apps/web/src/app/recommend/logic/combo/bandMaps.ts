@@ -3,8 +3,7 @@ import { buildBandLadderForRankCascade } from '@/app/recommend/logic/combo/build
 import { slotBandRank, slotWinKey } from '@/app/recommend/logic/combo/slotWin';
 import type { WinFlats } from '@/app/recommend/logic/combo/winFlats';
 
-/** 세트 1~10은 1년, 11~20은 3년, 21~30은 전체. 각 기간 등수는 1~10. */
-
+/** 세트 묶음에 해당하는 기간에서만 1~10등 후보를 순환한다. */
 export const buildRankLadders = (flats: WinFlats) => {
   const targetsByRank = new Map<number, number[]>();
   const laddersByRank = new Map<number, number[][]>();

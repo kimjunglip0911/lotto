@@ -1,6 +1,7 @@
 import type { FillCtx } from '@/app/recommend/logic/combo/fillCtx';
 import type { GeneratedSet } from '@/app/recommend/types/generatedSet';
 import type { WinningNumberRow } from '@/lib/accu-nums/types';
+import type { WinMap } from '@/lib/statsWindow';
 
 export type StartGen =
   | { ctx: FillCtx; lines: string[] }
@@ -15,5 +16,7 @@ export type CombinationGenerationResult = {
 export type CombinationGenerationOptions = {
   repairYieldEvery?: number;
   pastWinningKeys?: ReadonlySet<string>;
-  appearHist?: readonly WinningNumberRow[];
-};
+} & (
+  | { samples: WinMap<readonly WinningNumberRow[]>; appearHist?: never }
+  | { samples?: never; appearHist?: readonly WinningNumberRow[] }
+);

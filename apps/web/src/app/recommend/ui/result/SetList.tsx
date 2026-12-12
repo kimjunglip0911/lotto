@@ -18,9 +18,9 @@ export const SetList = ({ sets, rankLookup }: Props) => {
     <div className="pt-1 space-y-3">
       <p className="text-slate-100 font-semibold">생성된 추천 세트</p>
       <p className="text-[11px] text-slate-500">
-        1~10세트는 1년, 11~20세트는 3년, 21~30세트는 전체의 1~10등입니다.
+        각 기간에서 자리별 1~10등을 순서대로 사용합니다.
         이미 쓴 번호면 그 자리만 다음 등수로 넘기고, 10등 다음은 1등부터 다시 갑니다.
-        표의 순위는 해당 기간 기준이며, 번호는 1구~6구 순서입니다.
+        표의 순위는 현재 기간 기준이며, 번호는 1구~6구 순서입니다.
       </p>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
         {sets.map((set, index) => (

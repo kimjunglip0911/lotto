@@ -4,7 +4,7 @@
  * - pickStatsHistory: 기준 회차 직전 이력에서 최근 N회
  */
 import type { WinningNumberRow } from '@/lib/accu-nums/types';
-import { STATS_WINDOW_DRAWS } from '@/lib/statsWindow';
+import { mapWindows, STATS_WINDOW_ALL, STATS_WINDOW_DRAWS } from '@/lib/statsWindow';
 
 export const sliceLatestStatsHistory = (
   rows: readonly WinningNumberRow[],
@@ -22,4 +22,10 @@ export const pickStatsHistory = (
 ): WinningNumberRow[] => {
   const prior = rows.filter((r) => r.draw_no < referenceDrawNo);
   return sliceLatestStatsHistory(prior, windowSize);
+};
+
+/** 기준 회차 이전 이력을 한 번 정렬한 뒤 기간별로 자른다. 생략하면 최신 회차까지 쓴다. */
+export const winSamples = (rows: readonly WinningNumberRow[], before = Infinity) => {
+  const prior = pickStatsHistory(rows, before, STATS_WINDOW_ALL);
+  return mapWindows(({ windowSize }) => prior.slice(-windowSize));
 };
